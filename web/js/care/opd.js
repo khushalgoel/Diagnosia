@@ -1,6 +1,6 @@
 // OPD bookings for reception: slots, queue numbers and the demo SMS outbox (BUILD.md step 4).
 // Patients here are made up. Nothing is sent to any phone: the outbox only shows what would go.
-import { act, api, badge, emptyState, form, h, listRow, plural, rowList, show, tabs, when } from './ui.js';
+import { act, api, badge, emptyState, form, h, listRow, localToday, plural, rowList, show, tabs, when } from './ui.js';
 import { icon } from './icons.js';
 
 const STATUS = {
@@ -9,8 +9,7 @@ const STATUS = {
 };
 
 function today() {
-    const now = new Date();
-    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    return localToday();
 }
 
 function messageBox(message) {

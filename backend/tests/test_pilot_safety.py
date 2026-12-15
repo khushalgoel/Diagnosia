@@ -211,8 +211,12 @@ def test_readiness_exposes_no_secret(doctor, person, key_file):
 
 
 def test_the_command_line_reports_not_ready(db, capsys):
+    db.execute("DELETE FROM loinc_mappings")
+    db.commit()
     assert operator(["readiness"]) == 1
-    assert "Ready for real patients: False" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "Ready for real patients: False" in out
+    assert db.execute("SELECT COUNT(*) FROM loinc_mappings WHERE status != 'approved'").fetchone()[0] > 0
 
 
 def test_external_messaging_has_no_provider_in_the_code():

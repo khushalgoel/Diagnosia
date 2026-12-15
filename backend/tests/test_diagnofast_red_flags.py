@@ -245,3 +245,29 @@ def test_a_hindi_negation_a_few_words_after_the_symptom_is_still_a_negation(answ
 def test_the_longer_negation_reach_does_not_hide_a_symptom(answer, label):
     found = screen(answer)
     assert (label in found) if label else found == []
+
+
+@pytest.mark.parametrize("answer, label", [
+    ("chest mein bahut pain hai", "Chest pain"),
+    ("seene mein heavy feel ho raha hai, pressure jaisa", "Chest pain"),
+    ("सीने में बहुत pain हो रहा है", "Chest pain"),
+    ("breathing mein problem ho rahi hai", "Trouble breathing"),
+    ("saans lene mein difficulty hai", "Trouble breathing"),
+    ("papa ka face ek side se tedha ho gaya", "Possible stroke signs"),
+    ("bleeding ruk hi nahi rahi, bahut zyada blood aa raha hai", "Heavy bleeding"),
+    ("aaj office mein faint ho gayi thi", "Fainting or unconsciousness"),
+    ("bacche ko fit aaya, poora body shake kar raha tha", "Seizure"),
+    ("mujhe khud ko hurt karne ke thoughts aate hain", "Thoughts of self-harm"),
+])
+def test_hinglish_urgent_phrasings_are_caught(answer, label):
+    assert label in screen(answer)
+
+
+@pytest.mark.parametrize("answer", [
+    "chest में कोई pain नहीं है",
+    "breathing में कोई problem नहीं",
+    "A faint rash on my arm",
+    "knee में pain है, सीढ़ी चढ़ने पर",
+])
+def test_hinglish_negated_and_ordinary_phrasings_are_not_flagged(answer):
+    assert screen(answer) == []

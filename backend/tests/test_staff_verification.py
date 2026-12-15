@@ -81,7 +81,8 @@ def test_pending_staff_can_reach_no_staff_route(person, path, body):
 
 def test_a_profile_cannot_grant_a_profession(person):
     applicant = person("doctor", verified=False)
-    applicant.put("/api/practitioner", json={"profession": "pharmacist", "registration_number": "X"})
+    assert applicant.put("/api/practitioner", json={"profession": "pharmacist", "registration_number": "X"}).status_code == 200
+    assert applicant.put("/api/practitioner", json={"profession": "laboratory_professional", "registration_number": "LAB-1"}).status_code == 200
     db = connect()
     row = db.execute("SELECT verified_profession FROM practitioners WHERE user_id = ?", (applicant.id,)).fetchone()
     db.close()

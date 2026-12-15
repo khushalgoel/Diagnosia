@@ -3,6 +3,7 @@
 Recording never starts on its own, audio is not kept, and a note stays a draft
 until the clinician who held the consultation signs it.
 """
+from collections import defaultdict
 import json
 import sqlite3
 import uuid
@@ -236,7 +237,7 @@ def transcribe_chunk(
     care.require_consent(db, session["patient_id"], "ai_scribe")
     data = audio.file.read(MAX_CHUNK_BYTES + 1)
     if len(data) > MAX_CHUNK_BYTES:
-        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "This audio chunk is too large.")
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "This audio chunk is too large.")
     release(db)  # nobody else waits on the write lock while speech is transcribed
     try:
         text = speech.transcribe(data, audio.content_type or "audio/webm", session["language"])
@@ -282,11 +283,19 @@ def correct_segment(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "We couldn't find that line.")
     session = _session(db, segment["session_id"])
     gate.open_patient(db, user, session["patient_id"], "clinscribe.segment.correct", CLINICAL)
+    signed = db.execute("SELECT 1 FROM clinical_notes WHERE session_id = ? AND status = 'approved'", (session["id"],)).fetchone()
+    if signed or session["transcript_deleted_at"]:
+        raise HTTPException(status.HTTP_409_CONFLICT, "The note for this session is signed, so its transcript is closed.")
+    text = segment["text"]
+    if request.text is not None:
+        text = request.text.strip()
+        if not text:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please enter the corrected line.")
     update(
         db,
         "transcript_segments",
         segment_id,
-        text=request.text or segment["text"],
+        text=text,
         speaker=request.speaker or segment["speaker"],
         corrected=1,
     )
@@ -307,11 +316,11 @@ def draft_note(
         raise HTTPException(status.HTTP_409_CONFLICT, "Stop the recording before drafting the note.")
     segments = _segments(db, session_id)
     if not segments:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "There's no transcript to draft from.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "There's no transcript to draft from.")
     headings = request.custom_headings if request.template == "custom" else drafting.TEMPLATES[request.template]
     headings = [heading.strip() for heading in headings if heading.strip()]
     if not headings:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Add at least one section heading.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Add at least one section heading.")
 
     # One draft at a time: a second one would leave two unsigned versions of the same consultation.
     _refuse_second_draft(db, session_id)
@@ -408,11 +417,10 @@ def edit_note(
     if note["status"] != "draft":
         raise HTTPException(status.HTTP_409_CONFLICT, "A signed note can't be changed.")
     latest = _latest(db, note_id)
-    previous = {
-        statement["text"]: statement
-        for section in latest["content"]["sections"]
-        for statement in section["statements"]
-    }
+    previous = defaultdict(list)
+    for section in latest["content"]["sections"]:
+        for statement in section["statements"]:
+            previous[statement["text"]].append(statement)
     transcript = {segment["sequence"]: segment["text"] for segment in _segments(db, note["session_id"])}
     sections = []
     for section in request.sections:
@@ -420,8 +428,9 @@ def edit_note(
         for statement in section.statements:
             # Anything left alone keeps its check. Text the clinician typed is theirs, and is checked
             # again for a dose or frequency that conflicts with what was said.
+            reused = previous[statement.text].pop(0) if previous.get(statement.text) else None
             statements.append(
-                previous.get(statement.text)
+                reused
                 or {
                     "id": uuid.uuid4().hex[:12],
                     "text": statement.text,
@@ -466,7 +475,7 @@ def approve_note(
     flags = len(flagged)
     known = {statement["id"] for statement in verifier.statements(latest["content"])}
     if set(request.acknowledged) - known:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "That acknowledgement is for a line that isn't in this note. Reload it and check again.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "That acknowledgement is for a line that isn't in this note. Reload it and check again.")
     unacknowledged = [statement_id for statement_id in flagged if statement_id not in request.acknowledged]
     if unacknowledged:
         raise HTTPException(

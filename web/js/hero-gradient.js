@@ -175,23 +175,15 @@
       if (!paused) requestAnimationFrame(render);
     }
 
-    // Moving backgrounds can make some people unwell. Respect the system setting, and give everyone a pause.
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let paused = reduced;
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'motion-toggle';
-    const label = () => {
-      toggle.textContent = paused ? 'Play background motion' : 'Pause background motion';
-      toggle.setAttribute('aria-pressed', String(paused));
-    };
-    toggle.addEventListener('click', () => {
-      paused = !paused;
-      label();
-      if (!paused) requestAnimationFrame(render);
-    });
-    label();
-    stage.appendChild(toggle);
+    // Moving backgrounds can make some people unwell. Respect the system reduced-motion setting.
+    const motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    let paused = Boolean(motionQuery && motionQuery.matches);
+    if (motionQuery && motionQuery.addEventListener) {
+      motionQuery.addEventListener('change', (e) => {
+        paused = e.matches;
+        if (!paused) requestAnimationFrame(render);
+      });
+    }
     requestAnimationFrame(render);  // one frame places the orbs; it stops there when paused
   }
 

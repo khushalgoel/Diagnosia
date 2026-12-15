@@ -1,19 +1,8 @@
-// Where everyone lands after signing in: their patients, who is waiting, and every tool.
-import { api, emptyState, h, loadingRows, plural, show } from './ui.js';
+// Where everyone lands after signing in: their patients and who is waiting.
+import { api, emptyState, h, loadingRows, localToday, plural, show } from './ui.js';
 import { STAGES, canUse } from './catalogue.js';
 import { icon } from './icons.js';
 import { QUEUE_FILTERS, queueRow } from './diagnofast.js';
-
-export function toolList(context) {
-    return h('div', { class: 'stages' }, STAGES.map((stage) => {
-        const tools = stage.tools.filter((tool) => canUse(tool, context));
-        return tools.length ? h('section', { class: 'stage' },
-            h('h3', {}, stage.title),
-            tools.map((tool) => h('a', { class: 'tool-link', href: `#/${tool.id}` },
-                h('strong', {}, icon(tool.id), tool.label),
-                h('span', {}, tool.blurb)))) : null;
-    }));
-}
 
 // A short route to the next tool, shown at the top of a patient's record.
 export function visitStrip(context) {
@@ -34,8 +23,7 @@ function patientFinder(context) {
     const list = h('ul', { class: 'patient-list' });
     const fill = (words) => {
         const found = patients
-            .filter((patient) => `${patient.first_name} ${patient.last_name}`.toLowerCase().includes(words))
-            .slice(0, 8);
+            .filter((patient) => `${patient.first_name} ${patient.last_name}`.toLowerCase().includes(words));
         show(list, found.length
             ? found.map((patient) => h('li', {}, h('button', { type: 'button', class: 'patient-row', onclick: () => open(patient) },
                 h('strong', {}, `${patient.first_name} ${patient.last_name}`),
@@ -55,7 +43,7 @@ function patientFinder(context) {
 // that couldn't be read says so; nothing here is ever a made-up number.
 async function workItems(context) {
     const staff = (id) => canUse({ id, audience: 'staff' }, context);
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localToday();
     const [intakes, exceptions, board] = await Promise.all([
         staff('diagnofast') ? api('/api/diagnofast/intakes').catch(() => null) : undefined,
         staff('referrals') ? api('/api/addons/referrals/exceptions').catch(() => null) : undefined,
@@ -131,9 +119,7 @@ export async function renderHome(container, context) {
     show(rest,
         h('div', { class: 'columns' },
             h('div', { class: 'sheet' }, h('h2', {}, me.role === 'doctor' ? 'Your patients' : 'Your records'), patientFinder(context)),
-            waiting),
-        h('h2', {}, 'All tools'),
-        toolList(context));
+            waiting));
 }
 
 export function renderAccount(container, context) {

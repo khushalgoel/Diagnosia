@@ -125,7 +125,10 @@ def process_due(db: sqlite3.Connection) -> int:
     )
     moved = 0
     for reminder in waiting:
-        deadline = datetime.fromisoformat(reminder["sent_at"]) + timedelta(hours=reminder["respond_within_hours"])
+        sent_at = datetime.fromisoformat(reminder["sent_at"])
+        if sent_at.tzinfo is None:
+            sent_at = sent_at.replace(tzinfo=timezone.utc)
+        deadline = sent_at + timedelta(hours=reminder["respond_within_hours"])
         if datetime.now(timezone.utc) >= deadline:
             require_staff_contact(db, reminder, "No confirmation from the patient in time", reminder["channel"])
             moved += 1

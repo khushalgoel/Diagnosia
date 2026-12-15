@@ -127,6 +127,32 @@
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18) !important;
 }
 
+/* Inverted crisp white pill when scrolled over dark sections (Medical Suite, About us, Footer) */
+.fixed-cta.flow-button.on-dark {
+  background-color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.92) !important;
+  color: #111111 !important;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.42) !important;
+}
+.fixed-cta.flow-button.on-dark .flow-btn-arr-left,
+.fixed-cta.flow-button.on-dark .flow-btn-arr-right {
+  stroke: #111111 !important;
+}
+.fixed-cta.flow-button.on-dark .flow-btn-circle {
+  background-color: #111111 !important;
+}
+.fixed-cta.flow-button.on-dark:hover {
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+}
+.fixed-cta.flow-button.on-dark:hover .flow-btn-text {
+  color: #ffffff !important;
+}
+.fixed-cta.flow-button.on-dark:hover .flow-btn-arr-left,
+.fixed-cta.flow-button.on-dark:hover .flow-btn-arr-right {
+  stroke: #ffffff !important;
+}
+
 /* Specific overrides when applied to hero-actions use-now */
 .hero-actions .use-now.flow-button {
   min-width: 170px !important;

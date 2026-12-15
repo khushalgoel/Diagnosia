@@ -235,3 +235,18 @@ def test_fhir_bundle_leaves_out_anything_unreviewed(doctor, patient):
     assert bundle["resourceType"] == "Bundle"
     assert "Patient" in types
     assert "Observation" not in types
+
+
+def test_uploading_document_returns_cleaned_description_and_tasks_normalize_utc(doctor, patient):
+    uploaded = doctor.post(
+        f"/api/patients/{patient['id']}/documents",
+        files={"file": ("note.pdf", pdf_bytes(), "application/pdf")},
+        data={"description": "  Follow up report  "},
+    )
+    assert uploaded.status_code == 201
+    assert uploaded.json()["description"] == "Follow up report"
+
+    offset_task = add_task(doctor, patient, due_at="2026-06-01T15:30:00+05:30")
+    assert offset_task["due_at"] == "2026-06-01T10:00:00+00:00"
+    naive_task = add_task(doctor, patient, due_at="2026-06-01T10:00:00")
+    assert naive_task["due_at"] == "2026-06-01T10:00:00+00:00"

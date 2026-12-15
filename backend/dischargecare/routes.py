@@ -352,7 +352,7 @@ def add_task(
         # Nothing reaches the patient until the discharge plan is approved.
         task_status="open" if episode["status"] == "active" else "held",
         required=request.required,
-        due_at=request.due_at.astimezone(timezone.utc).isoformat(timespec="seconds") if request.due_at else None,
+        due_at=(request.due_at if request.due_at.tzinfo is not None else request.due_at.replace(tzinfo=timezone.utc)).astimezone(timezone.utc).isoformat(timespec="seconds") if request.due_at else None,
         module="dischargecare",
         link_type="discharge_episode",
         link_id=episode_id,
@@ -382,7 +382,7 @@ def approve(episode_id: str, user=Depends(require_doctor), db: sqlite3.Connectio
     if db.execute("SELECT 1 FROM discharge_instructions WHERE episode_id = ?", (episode_id,)).fetchone() is None:
         missing.append("at least one instruction")
     if missing:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"Add {', '.join(missing)} before approving.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"Add {', '.join(missing)} before approving.")
     timestamp = now_iso()
     update(db, "discharge_episodes", episode_id, status="active", approved_by=user["id"], approved_at=timestamp)
     db.execute(

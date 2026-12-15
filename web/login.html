@@ -1,17 +1,23 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in · Diagnosia</title>
   <meta name="color-scheme" content="light dark">
   <script src="js/theme.js"></script>
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/care.css">
-  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/tokens.css?v=6">
+  <link rel="stylesheet" href="css/care.css?v=6">
+  <link rel="stylesheet" href="css/auth.css?v=6">
   <link rel="icon" href="icons/favicon-32x32.png">
 </head>
 <body class="auth-page">
+  <div class="auth-aurora" aria-hidden="true">
+    <div class="auth-orb auth-orb-1"></div>
+    <div class="auth-orb auth-orb-2"></div>
+    <div class="auth-orb auth-orb-3"></div>
+    <div class="auth-grain"></div>
+  </div>
   <a class="skip" href="#signIn">Skip to sign in</a>
   <aside class="auth-intro">
     <a href="index.html" aria-label="Diagnosia home"><img src="images/logo_inv.svg" width="155" height="34" alt="Diagnosia"></a>
@@ -28,38 +34,77 @@
     <p class="auth-footnote">Built around people. Guided by clinicians.</p>
   </aside>
   <main class="auth-main">
-    <a class="auth-back" href="index.html">← Back to home</a>
-    <section id="signIn" class="auth-card">
-      <h2>Welcome back</h2>
-      <p class="lede">Sign in to continue your care.</p>
-      <form id="signInForm" class="stack">
-        <label for="email">Email address<input type="email" name="email" id="email" placeholder="name@example.com" required autocomplete="email"></label>
-        <label for="password">Password</label>
-        <div class="input-wrapper"><input type="password" name="password" id="password" required autocomplete="current-password"><button type="button" class="password-toggle-btn quiet" aria-label="Show password" aria-pressed="false">Show</button></div>
-        <p class="form-error error" role="alert" hidden></p>
-        <button type="submit">Sign in</button>
-      </form>
-      <p class="auth-switch">New to Diagnosia? <button id="signUpButton" type="button" class="link-button">Create an account</button></p>
-    </section>
-    <section id="signup" class="auth-card" style="display:none">
-      <h2>Your care, connected</h2>
-      <p class="lede">Create an account to keep your care in one place.</p>
-      <form id="signUpForm" class="stack">
-        <div class="auth-names">
-          <label for="fName">First name<input type="text" name="fName" id="fName" required autocomplete="given-name"></label>
-          <label for="lName">Last name<input type="text" name="lName" id="lName" required autocomplete="family-name"></label>
-        </div>
-        <label for="signUpEmail">Email address<input type="email" name="email" id="signUpEmail" required autocomplete="email"></label>
-        <label for="signUpPassword">Password <span class="muted">At least 8 characters</span></label>
-        <div class="input-wrapper"><input type="password" name="password" id="signUpPassword" minlength="8" required autocomplete="new-password"><button type="button" class="password-toggle-btn quiet" aria-label="Show password" aria-pressed="false">Show</button></div>
-        <label for="role">Account type<select name="role" id="role"><option value="patient">Patient</option><option value="doctor">Clinic staff</option></select></label>
-        <p class="form-note muted">Clinic staff accounts need verification by an organization administrator before staff tools become available.</p>
-        <p class="form-error error" role="alert" hidden></p>
-        <button type="submit">Create account</button>
-      </form>
-      <p class="auth-switch">Already have an account? <button id="signInButton" type="button" class="link-button">Sign in</button></p>
-    </section>
-    <p class="auth-legal"><a href="privacy.html">Privacy</a> · <a href="terms_of_service.html">Terms of service</a></p>
+    <div class="auth-column">
+      <a class="auth-back" href="index.html">← Back to home</a>
+      <section id="signIn" class="auth-card">
+        <h2>Welcome back</h2>
+        <p class="lede">Sign in to continue your care.</p>
+        <form id="signInForm" class="stack">
+          <div class="field">
+            <label for="email">Email address</label>
+            <input type="email" name="email" id="email" placeholder="name@example.com" required autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input-wrapper">
+              <input type="password" name="password" id="password" required autocomplete="current-password">
+              <button type="button" class="password-toggle-btn quiet" aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+          </div>
+          <p class="form-error error" role="alert" hidden></p>
+          <button type="submit" class="auth-flow-btn">
+            <span class="auth-btn-fill" aria-hidden="true"></span>
+            <span class="auth-btn-sheen" aria-hidden="true"></span>
+            <svg class="auth-btn-arr auth-btn-arr-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+            <span class="auth-btn-label">Sign in</span>
+            <svg class="auth-btn-arr auth-btn-arr-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </button>
+        </form>
+        <p class="auth-switch">New to Diagnosia? <button id="signUpButton" type="button" class="link-button">Create an account</button></p>
+      </section>
+      <section id="signup" class="auth-card" style="display:none">
+        <h2>Your care, connected</h2>
+        <p class="lede">Create an account to keep your care in one place.</p>
+        <form id="signUpForm" class="stack">
+          <div class="auth-names">
+            <div class="field">
+              <label for="fName">First name</label>
+              <input type="text" name="fName" id="fName" required autocomplete="given-name">
+            </div>
+            <div class="field">
+              <label for="lName">Last name</label>
+              <input type="text" name="lName" id="lName" required autocomplete="family-name">
+            </div>
+          </div>
+          <div class="field">
+            <label for="signUpEmail">Email address</label>
+            <input type="email" name="email" id="signUpEmail" required autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="signUpPassword">Password <span class="muted">At least 8 characters</span></label>
+            <div class="input-wrapper">
+              <input type="password" name="password" id="signUpPassword" minlength="8" required autocomplete="new-password">
+              <button type="button" class="password-toggle-btn quiet" aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="role">Account type</label>
+            <select name="role" id="role"><option value="patient">Patient</option><option value="doctor">Clinic staff</option></select>
+          </div>
+          <p class="form-note muted">Clinic staff accounts need verification by an organization administrator before staff tools become available.</p>
+          <p class="form-error error" role="alert" hidden></p>
+          <button type="submit" class="auth-flow-btn">
+            <span class="auth-btn-fill" aria-hidden="true"></span>
+            <span class="auth-btn-sheen" aria-hidden="true"></span>
+            <svg class="auth-btn-arr auth-btn-arr-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+            <span class="auth-btn-label">Create account</span>
+            <svg class="auth-btn-arr auth-btn-arr-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </button>
+        </form>
+        <p class="auth-switch">Already have an account? <button id="signInButton" type="button" class="link-button">Sign in</button></p>
+      </section>
+      <p class="auth-legal"><a href="privacy.html">Privacy</a> · <a href="terms_of_service.html">Terms of service</a></p>
+    </div>
   </main>
   <script src="js/login.js"></script>
   <script src="js/auth.js"></script>

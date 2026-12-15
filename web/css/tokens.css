@@ -1,65 +1,78 @@
 /* Diagnosia design tokens. One source for the workspace, the patient pages and sign-in.
 
-   Scene: a doctor at a shared desktop in a bright OPD between two-minute consultations, and a patient
-   on a low-cost Android phone under waiting-room tube lights. Light is the default; staff can switch
-   to dark. Colour is restrained: tinted neutrals, one teal accent for actions and selection, and
-   semantic colours that always travel with words and an icon, never alone. */
+   Editorial Obsidian & Hero Aura palette: warm stone alabaster for Light, velvet obsidian glass
+   for Dark contrast, illuminated by the Hero coral-rose-magenta-violet aurora while keeping clinical
+   text, alerts, and unreviewed AI highlights sharp and legible. */
 
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
 
-  /* Neutrals, tinted a little toward the teal brand hue. */
-  --bg: #f3f6f5;
-  --surface: #ffffff;
-  --surface-2: #eef3f1;          /* second layer: toolbars, table heads, quiet panels */
-  --surface-sunken: #e7eeeb;
-  --border: #dce5e2;             /* decorative lines */
-  --border-strong: #7f938e;      /* control edges: 3:1 on surface (WCAG 1.4.11) */
-  --text: #172b2a;
-  --text-muted: #4f625f;         /* 6.2:1 on white, 5.6:1 on --bg */
-  --text-faint: #6b7d79;         /* large text and icons only */
+  /* Warm editorial alabaster stone matching the hero page canvas without muddy tints. */
+  --bg: #f6f4f1;
+  --surface: rgba(255, 255, 255, 0.92);
+  --surface-solid: #ffffff;
+  --surface-2: #f4f2ef;
+  --surface-sunken: #ece9e4;
+  --border: rgba(18, 16, 24, 0.085);
+  --border-strong: rgba(18, 16, 24, 0.20);
+  --text: #16141c;
+  --text-muted: #585262;
+  --text-faint: #787282;
 
-  /* Brand */
-  --accent: #0b6b63;             /* 6.4:1 with white */
-  --accent-hover: #095a53;
-  --accent-press: #074a44;
+  /* Brand hero gradient & understated obsidian glass pill actions */
+  --accent: #b82858;
+  --accent-hover: #9f1f4a;
+  --accent-press: #85183c;
   --accent-ink: #ffffff;
-  --accent-soft: #e3f1ed;
-  --accent-soft-ink: #0a5a53;
-  --nav: #123b3a;
-  --nav-ink: #e4efec;
-  --nav-muted: #a9c4be;
-  --nav-hover: rgb(255 255 255 / 0.08);
-  --nav-active: #e3f1ed;
-  --nav-active-ink: #0f3433;
+  --accent-soft: rgba(184, 40, 88, 0.10);
+  --accent-soft-ink: #991c46;
+  --hero-gradient: linear-gradient(132deg, #ff7448 0%, #ff3864 40%, #ea39b8 74%, #6248ff 100%);
+  --glass-highlight: rgba(255, 255, 255, 0.96);
+  --topbar-bg: rgba(250, 249, 247, 0.88);
+  --accent-glow: 0 2px 10px rgba(22, 14, 30, 0.12);
+  --btn-bg: linear-gradient(180deg, rgba(38, 34, 48, 0.96) 0%, rgba(18, 16, 24, 0.98) 100%);
+  --btn-bg-hover: linear-gradient(135deg, rgba(212, 54, 108, 0.92) 0%, rgba(124, 68, 224, 0.92) 100%);
+  --btn-border: rgba(255, 255, 255, 0.14);
+  --btn-border-hover: rgba(255, 164, 198, 0.38);
+  --btn-ink: #faf7f3;
+  --btn-shadow: 0 4px 12px rgba(20, 14, 28, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+  /* Clean frosted Hero-Stone sidebar with obsidian active pill (harmonious light shell) */
+  --nav: rgba(250, 249, 247, 0.90);
+  --nav-ink: #221f29;
+  --nav-muted: #706a7a;
+  --nav-hover: rgba(20, 18, 28, 0.06);
+  --nav-active: #16141c;
+  --nav-active-ink: #ffffff;
+  --nav-active-border: rgba(20, 18, 28, 0.16);
 
   /* Semantic. Each pairs a tint, an ink with 4.5:1 on that tint, and a border. */
-  --danger: #b42318;
-  --danger-ink: #9a1d14;
-  --danger-soft: #fdeeec;
-  --danger-border: #f2c2bc;
+  --danger: #c62828;
+  --danger-ink: #9c1a1a;
+  --danger-soft: rgba(253, 232, 232, 0.90);
+  --danger-border: rgba(220, 90, 90, 0.35);
   --warning: #9a5b00;
   --warning-ink: #7a4800;
-  --warning-soft: #fff5df;
-  --warning-border: #f0d49a;
-  --success: #1d6b45;
-  --success-ink: #185c3b;
-  --success-soft: #e8f5ee;
-  --success-border: #b9dec9;
-  --info-soft: #e8f1f8;
-  --info-ink: #1c4f7a;
+  --warning-soft: rgba(255, 244, 218, 0.90);
+  --warning-border: rgba(224, 168, 64, 0.42);
+  --success: #1b6d47;
+  --success-ink: #155839;
+  --success-soft: rgba(230, 246, 237, 0.90);
+  --success-border: rgba(84, 174, 126, 0.38);
+  --info-soft: rgba(232, 240, 252, 0.90);
+  --info-ink: #2c4b8f;
   /* Unreviewed AI output is marked with a highlighter, the product's one signature. */
   --highlighter: #fff0c2;
   --highlighter-ink: #5c4108;
 
-  --focus: #0b6b63;
-  --focus-halo: rgb(11 107 99 / 0.22);
-  --scrim: rgb(9 26 25 / 0.45);
+  --focus: #18151f;
+  --focus-halo: rgba(24, 21, 31, 0.16);
+  --scrim: rgba(11, 9, 16, 0.52);
 
-  --shadow-1: 0 1px 2px rgb(16 42 40 / 0.06), 0 1px 1px rgb(16 42 40 / 0.04);
-  --shadow-2: 0 4px 12px rgb(16 42 40 / 0.08), 0 1px 3px rgb(16 42 40 / 0.06);
-  --shadow-3: 0 16px 40px rgb(16 42 40 / 0.16), 0 4px 12px rgb(16 42 40 / 0.08);
+  --shadow-1: 0 2px 10px rgba(22, 14, 30, 0.05), 0 1px 2px rgba(22, 14, 30, 0.04);
+  --shadow-2: 0 10px 28px -6px rgba(22, 14, 30, 0.10), 0 2px 6px rgba(22, 14, 30, 0.05);
+  --shadow-3: 0 24px 56px -12px rgba(18, 12, 26, 0.22), 0 6px 16px rgba(18, 12, 26, 0.08);
 
   /* Type: one system family that renders Latin and Devanagari natively, with no font download. */
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari",
@@ -118,53 +131,66 @@
   --raised: var(--surface-2);
 }
 
-/* Dark, for staff who choose it. Surfaces lift with lightness, not shadows. */
+/* Dark contrast: Obsidian Velvet + Hero Coral/Magenta/Violet Aurora Glass. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0c1615;
-  --surface: #13201f;
-  --surface-2: #192a28;
-  --surface-sunken: #0f1b1a;
-  --border: #243a37;
-  --border-strong: #5f7c77;
-  --text: #e5efed;
-  --text-muted: #a5bab6;
-  --text-faint: #7f9792;
+  --bg: #08070d;
+  --surface: rgba(18, 15, 27, 0.72);
+  --surface-solid: #14111e;
+  --surface-2: rgba(28, 24, 41, 0.78);
+  --surface-sunken: rgba(11, 9, 17, 0.86);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.20);
+  --text: #f6f2ec;
+  --text-muted: #b6aec2;
+  --text-faint: #898198;
 
-  --accent: #4cbfae;
-  --accent-hover: #63cdbd;
-  --accent-press: #3aa999;
-  --accent-ink: #052a26;
-  --accent-soft: #143b36;
-  --accent-soft-ink: #8fe0d3;
-  --nav: #091312;
-  --nav-ink: #dbe9e6;
-  --nav-muted: #86a39d;
-  --nav-hover: rgb(255 255 255 / 0.06);
-  --nav-active: #1b3d39;
-  --nav-active-ink: #e5f6f2;
+  --accent: #f44e7a;
+  --accent-hover: #ff6b91;
+  --accent-press: #dc3664;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(244, 78, 122, 0.17);
+  --accent-soft-ink: #ffa0ba;
+  --hero-gradient: linear-gradient(132deg, #ff7448 0%, #ff3864 40%, #ea39b8 74%, #6248ff 100%);
+  --glass-highlight: rgba(255, 255, 255, 0.08);
+  --topbar-bg: rgba(12, 10, 19, 0.68);
+  --accent-glow: 0 2px 10px rgba(0, 0, 0, 0.32);
+  --btn-bg: linear-gradient(135deg, rgba(244, 88, 134, 0.16) 0%, rgba(154, 72, 208, 0.14) 55%, rgba(98, 72, 255, 0.18) 100%), linear-gradient(180deg, rgba(30, 24, 42, 0.92), rgba(18, 15, 27, 0.96));
+  --btn-bg-hover: linear-gradient(135deg, rgba(244, 88, 134, 0.26) 0%, rgba(154, 72, 208, 0.22) 55%, rgba(98, 72, 255, 0.28) 100%), linear-gradient(180deg, rgba(36, 29, 50, 0.95), rgba(22, 18, 33, 0.98));
+  --btn-border: rgba(255, 160, 196, 0.28);
+  --btn-border-hover: rgba(255, 186, 214, 0.48);
+  --btn-ink: #f7f3ee;
+  --btn-shadow: 0 2px 10px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 
-  --danger: #ff8f84;
-  --danger-ink: #ffb1a9;
-  --danger-soft: #3a1714;
-  --danger-border: #6e2a24;
-  --warning: #f0c06a;
-  --warning-ink: #f6d398;
-  --warning-soft: #33270f;
-  --warning-border: #67501f;
-  --success: #7fd3a5;
-  --success-ink: #a6e3c1;
-  --success-soft: #12301f;
-  --success-border: #285d3f;
-  --info-soft: #132a3c;
-  --info-ink: #a9cdec;
-  --highlighter: #4a3f12;
-  --highlighter-ink: #f7e39a;
+  --nav: rgba(10, 9, 16, 0.78);
+  --nav-ink: #ece7f2;
+  --nav-muted: #9890a6;
+  --nav-hover: rgba(255, 255, 255, 0.07);
+  --nav-active: linear-gradient(135deg, rgba(255, 116, 72, 0.24) 0%, rgba(234, 57, 184, 0.22) 55%, rgba(98, 72, 255, 0.28) 100%);
+  --nav-active-ink: #ffffff;
+  --nav-active-border: rgba(255, 124, 174, 0.38);
 
-  --focus: #7ad6c8;
-  --focus-halo: rgb(122 214 200 / 0.25);
-  --scrim: rgb(0 0 0 / 0.6);
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-2: 0 4px 14px rgb(0 0 0 / 0.45);
-  --shadow-3: 0 16px 40px rgb(0 0 0 / 0.55);
+  --danger: #ff6b6b;
+  --danger-ink: #ffabab;
+  --danger-soft: rgba(74, 20, 28, 0.72);
+  --danger-border: rgba(255, 107, 107, 0.34);
+  --warning: #f4be5e;
+  --warning-ink: #f8d696;
+  --warning-soft: rgba(64, 44, 15, 0.72);
+  --warning-border: rgba(244, 190, 94, 0.32);
+  --success: #5fd39e;
+  --success-ink: #9ae8c3;
+  --success-soft: rgba(16, 56, 38, 0.72);
+  --success-border: rgba(95, 211, 158, 0.32);
+  --info-soft: rgba(30, 34, 72, 0.74);
+  --info-ink: #b9c8ff;
+  --highlighter: rgba(255, 214, 92, 0.18);
+  --highlighter-ink: #ffe79a;
+
+  --focus: #ff6b91;
+  --focus-halo: rgba(244, 78, 122, 0.28);
+  --scrim: rgba(4, 3, 8, 0.72);
+  --shadow-1: 0 4px 16px -4px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-2: 0 12px 32px -8px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --shadow-3: 0 24px 60px -12px rgba(0, 0, 0, 0.76), inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }

@@ -297,3 +297,12 @@ def test_the_sweep_does_not_send_twice(doctor, person):
     sweep()
     sweep()
     assert len(account.get("/api/notifications").json()) == 1
+
+
+def test_reminders_normalize_scheduled_for_to_utc(doctor, patient):
+    created = doctor.post(
+        f"/api/patients/{patient['id']}/reminders",
+        json={"title": "Lab check", "scheduled_for": "2026-06-01T15:30:00+05:30"},
+    )
+    assert created.status_code == 201
+    assert created.json()["scheduled_for"] == "2026-06-01T10:00:00+00:00"

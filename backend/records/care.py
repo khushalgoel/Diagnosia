@@ -71,7 +71,7 @@ def require_belongs(db: sqlite3.Connection, table: str, row_id: Optional[str], p
         return
     found = db.execute(f"SELECT 1 FROM {table} WHERE id = ? AND patient_id = ?", (row_id, patient_id)).fetchone()
     if found is None:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "That link isn't part of this patient's record.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "That link isn't part of this patient's record.")
 
 
 def add_timeline(

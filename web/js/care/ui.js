@@ -243,6 +243,11 @@ export function badge(text, kind = '') {
     return h('span', { class: `status ${kind}` }, text.replaceAll('_', ' '));
 }
 
+export function localToday() {
+    const now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
 export function when(value) {
     if (!value) return '';
     // SQLite's datetime('now') is UTC with no zone marked, so a browser would take it as local time.

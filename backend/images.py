@@ -10,7 +10,7 @@ MIN_IMAGE_SIDE = 64
 
 def read_image(data: bytes) -> Image.Image:
     if len(data) > MAX_IMAGE_BYTES:
-        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "Images must be under 10 MB.")
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "Images must be under 10 MB.")
     try:
         image = Image.open(io.BytesIO(data))
         if image.format not in ("JPEG", "PNG"):
@@ -18,8 +18,8 @@ def read_image(data: bytes) -> Image.Image:
         image.load()
     except (UnidentifiedImageError, OSError, ValueError):
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY, "Please upload a JPG or PNG image."
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Please upload a JPG or PNG image."
         ) from None
     if min(image.size) < MIN_IMAGE_SIDE:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "This image is too small to analyze.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "This image is too small to analyze.")
     return image

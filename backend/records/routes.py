@@ -110,7 +110,7 @@ class MemberRequest(BaseModel):
 
 class PractitionerProfile(BaseModel):
     profession: Literal[
-        "doctor", "nurse", "midwife", "pharmacist", "coordinator", "community_health_worker"
+        "doctor", "nurse", "midwife", "pharmacist", "coordinator", "community_health_worker", "laboratory_professional"
     ] = "doctor"
     speciality: Optional[str] = Field(default=None, max_length=120)
     registration_number: Optional[str] = Field(default=None, max_length=60)
@@ -579,7 +579,9 @@ def upload_document(
         user["id"],
     )
     if description.strip():
-        update(db, "clinical_documents", document["id"], description=description.strip())
+        cleaned_description = description.strip()
+        update(db, "clinical_documents", document["id"], description=cleaned_description)
+        document["description"] = cleaned_description
     pack.enqueue(db, patient_id, "document", document["id"])
     return documents.public(document)
 
@@ -670,6 +672,11 @@ def list_tasks(patient_id: str, user=Depends(require_user), db: sqlite3.Connecti
     return _visible_tasks(db, patient_id, access.relationship)
 
 
+def _utc_iso(value: datetime) -> str:
+    aware = value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
+    return aware.astimezone(timezone.utc).isoformat(timespec="seconds")
+
+
 @router.post("/patients/{patient_id}/tasks", status_code=status.HTTP_201_CREATED)
 def add_task(
     patient_id: str,
@@ -688,7 +695,7 @@ def add_task(
         owner_user_id=request.owner_user_id,
         escalate_to_user_id=request.escalate_to_user_id or user["id"],
         priority=request.priority,
-        due_at=request.due_at.isoformat() if request.due_at else None,
+        due_at=_utc_iso(request.due_at) if request.due_at else None,
     )
     return one(db.execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone())
 

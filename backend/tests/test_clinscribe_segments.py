@@ -116,3 +116,40 @@ def test_the_draft_says_how_many_chunks_were_lost(doctor, patient, encounter, mo
     monkeypatch.setattr(llm, "ask", FakeAI(fake_draft()))
     note = draft(doctor, started["id"]).json()
     assert note["chunks_lost"] == 1
+
+
+def test_segment_correction_guards_and_duplicate_statement_metadata(doctor, patient, encounter, monkeypatch):
+    from backend.clinscribe.drafting import NoteDraft
+    from backend.tests.conftest import grant
+    from backend.tests.test_clinscribe import statement
+
+    grant(doctor, patient["id"], "transcript_retention")
+    started = session(doctor, patient, encounter).json()
+    seg1 = type_line(doctor, started["id"], "Cough worse at night", speaker="patient").json()
+    type_line(doctor, started["id"], "Cough for three days", speaker="patient")
+    assert doctor.patch(f"{BASE}/segments/{seg1['id']}", json={"text": "   "}).status_code == 422
+
+    doctor.post(f"{BASE}/sessions/{started['id']}/state", json={"state": "stopped"})
+    duplicate_draft = NoteDraft.model_validate({
+        "sections": [{
+            "heading": "Subjective",
+            "statements": [
+                statement("Cough", origin="patient_statement", cited=(1,)),
+                statement("Cough", origin="clinician_statement", cited=(2,)),
+            ],
+        }],
+        "missing_information": [],
+    })
+    monkeypatch.setattr(llm, "ask", FakeAI(duplicate_draft))
+    note = draft(doctor, started["id"]).json()
+    edited = doctor.patch(
+        f"{BASE}/notes/{note['id']}",
+        json={"sections": [{"heading": "Subjective", "statements": [{"text": "Cough"}, {"text": "Cough"}]}]},
+    )
+    assert edited.status_code == 200
+    stmts = edited.json()["content"]["sections"][0]["statements"]
+    assert stmts[0]["origin"] == "patient_statement" and stmts[0]["evidence_segments"] == [1]
+    assert stmts[1]["origin"] == "clinician_statement" and stmts[1]["evidence_segments"] == [2]
+
+    assert sign(doctor, edited.json()).status_code == 200
+    assert doctor.patch(f"{BASE}/segments/{seg1['id']}", json={"text": "After sign"}).status_code == 409

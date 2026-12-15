@@ -115,7 +115,7 @@ def approve(
     if mapping["proposed_by"] == user["id"]:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "A different reviewer must approve your correction.")
     if not check_digit_valid(mapping["proposed_code"]):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "This code fails the LOINC check digit. Correct it first.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "This code fails the LOINC check digit. Correct it first.")
     _log(db, mapping, "approved", mapping["proposed_code"], user, request.note or "Approved")
     db.execute(
         """
@@ -151,7 +151,7 @@ def correct(
     staff.require_profession(db, user, "laboratory_professional", "lablens.mapping.correct")
     mapping = _mapping(db, mapping_id)
     if not check_digit_valid(request.code):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "That code fails the LOINC check digit.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "That code fails the LOINC check digit.")
     _log(db, mapping, "proposed", request.code, user, request.note)
     db.execute(
         """

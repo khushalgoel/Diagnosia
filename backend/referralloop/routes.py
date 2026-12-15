@@ -402,20 +402,20 @@ def create_referral(
     destinations = [request.receiving_organization_id, request.receiving_user_id, request.manual_destination.strip() or None]
     if sum(value is not None for value in destinations) != 1:
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY, "Choose one destination: a service, a person, or a phone or fax contact."
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Choose one destination: a service, a person, or a phone or fax contact."
         )
     if request.receiving_organization_id:
         organization = db.execute(
             "SELECT verification_status FROM organizations WHERE id = ?", (request.receiving_organization_id,)
         ).fetchone()
         if organization is None or organization["verification_status"] != "verified":
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "That service hasn't been verified yet.")
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "That service hasn't been verified yet.")
     if request.receiving_user_id is not None:
         receiver = db.execute("SELECT account_status FROM users WHERE id = ?", (request.receiving_user_id,)).fetchone()
         if receiver is None or receiver["account_status"] != "verified":
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "That person isn't a verified clinician.")
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "That person isn't a verified clinician.")
     if request.respond_by < date.today():
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "The respond-by date can't be in the past.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "The respond-by date can't be in the past.")
     duplicate = _open_duplicate(db, request)
     if duplicate is not None and not request.confirm_duplicate_reason.strip():
         raise HTTPException(
@@ -431,7 +431,7 @@ def create_referral(
             "SELECT 1 FROM clinical_documents WHERE id = ? AND patient_id = ?", (document_id, request.patient_id)
         ).fetchone()
         if found is None:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "A chosen document isn't in this patient's record.")
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "A chosen document isn't in this patient's record.")
 
     replaced = _being_replaced(db, request)
     if replaced is not None:
@@ -554,7 +554,7 @@ def _change(db: sqlite3.Connection, user, referral: sqlite3.Row, new_status: str
     if new_status not in allowed:
         raise HTTPException(status.HTTP_409_CONFLICT, f"A referral can't go from {current} to {new_status} here.")
     if new_status in ("declined", "redirected", "needs_information") and not note.strip():
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Please give a reason, so the referrer knows what to do next.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please give a reason, so the referrer knows what to do next.")
     _move(db, referral, new_status, user["id"], "referrer" if manual else side, note, "manual" if manual else "app")
     if side == "receiver":
         care.notify(db, referral["referring_user_id"], f"Referral {new_status.replace('_', ' ')}: {referral['specialty']}", note, referral["patient_id"], "referralloop")

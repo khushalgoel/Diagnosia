@@ -132,3 +132,19 @@ def test_a_stranger_cannot_see_or_confirm(doctor, person, client, walk_ins, fake
 def test_only_a_known_department_can_be_confirmed(doctor, walk_ins):
     made = add_walk_in(doctor)
     assert doctor.post(f"/api/opd/bookings/{made['id']}/department", json={"form_id": "brain_surgery"}).status_code == 422
+
+
+def test_confirming_department_before_start_updates_intake_form_and_links_patient(doctor, person, patient, walk_ins):
+    stranger = person("doctor")
+    assert stranger.post("/api/opd/walk-ins", json={
+        "patient_name": "Kamla Devi", "patient_age": 58, "phone": "9811100000", "patient_id": patient["id"],
+    }).status_code == 404
+
+    made = add_walk_in(doctor, patient_id=patient["id"])
+    assert doctor.post(f"/api/opd/bookings/{made['id']}/department", json={"form_id": "ent"}).status_code == 200
+    db = connect()
+    booking_row = db.execute("SELECT patient_id, intake_id FROM opd_bookings WHERE id = ?", (made["id"],)).fetchone()
+    intake_form = db.execute("SELECT form_id FROM intakes WHERE id = ?", (booking_row["intake_id"],)).fetchone()[0]
+    db.close()
+    assert booking_row["patient_id"] == patient["id"]
+    assert intake_form == "ent"

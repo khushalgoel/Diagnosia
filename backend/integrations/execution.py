@@ -20,7 +20,7 @@ from typing import Dict, List, Optional, Tuple
 
 from backend.config import settings
 
-logger = logging.getLogger("curai.integrations")
+logger = logging.getLogger("diagnosia.integrations")
 
 BOOT_ID = uuid.uuid4().hex
 BUSY_TIMEOUT_SECONDS = 2

@@ -269,7 +269,7 @@ def confirm_report(
     collected = request.collected_at or report["collected_at"]
     if not collected:
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
             {"code": "date_needed", "message": "Enter the date the sample was collected, so trends stay correct."},
         )
     results = _results(db, report_id)

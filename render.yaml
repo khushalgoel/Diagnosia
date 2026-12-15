@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: diagnosia
+    runtime: python
+    plan: free
+    region: singapore
+    branch: live
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: bash deploy/start_hosted.sh
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: DIAGNOSIA_ENV
+        value: staging
+      - key: DIAGNOSIA_HTTPS
+        value: "1"
+      - key: DIAGNOSIA_DEMO_MODE
+        value: "1"
+      - key: DIAGNOSIA_DEMO_OUTSIDE_DEVELOPMENT
+        value: "1"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

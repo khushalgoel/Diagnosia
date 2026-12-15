@@ -3,6 +3,9 @@
 .hero-interactive-stage {
   position: relative !important;
   width: 100% !important;
+  min-height: 100vh !important;
+  display: flex !important;
+  flex-direction: column !important;
   overflow: hidden !important;
 }
 
@@ -20,6 +23,11 @@
 .hero-interactive-stage > .section {
   position: relative !important;
   z-index: 1 !important;
+  flex: 1 0 auto !important;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
   background-color: transparent !important;
 }
 

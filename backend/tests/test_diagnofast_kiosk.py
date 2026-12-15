@@ -220,3 +220,30 @@ def test_intake_normalization_prefers_gemini_with_groq_fallback(client, monkeypa
     monkeypatch.setattr(settings, 'gemini_api_key', 'synthetic-test-key')
     monkeypatch.setattr(settings, 'groq_api_key', 'synthetic-test-key')
     assert settings_store.provider_order(tool='diagnofast_turn') == ['gemini', 'groq']
+
+
+def test_speech_generation_does_not_hold_sqlite_write_lock(client, doctor, monkeypatch):
+    import sqlite3
+
+    configure_kiosk(doctor, monkeypatch)
+    made = client.post('/api/diagnofast/kiosk/intakes', json=BODY).json()
+    token = parse_qs(urlparse(made['link']).query)['token'][0]
+    locked_during_tts = []
+
+    def check_unlocked(text, language):
+        other = sqlite3.connect(str(settings.db_path), timeout=0.05)
+        try:
+            other.execute('BEGIN IMMEDIATE')
+            other.rollback()
+            locked_during_tts.append(False)
+        except sqlite3.OperationalError:
+            locked_during_tts.append(True)
+        finally:
+            other.close()
+        return None
+
+    monkeypatch.setattr(speech, 'question_audio', check_unlocked)
+    monkeypatch.setattr(llm, 'ask', ScriptedAI([turn({'symptoms': 'fever'}, finished=False)]))
+    assert start(client, token).status_code == 200
+    assert client.post(f'/api/diagnofast/patient/{token}/answer', data={'text': 'I have fever'}).status_code == 200
+    assert locked_during_tts == [False, False]

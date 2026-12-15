@@ -579,8 +579,12 @@ def pack_rebuild(args) -> int:
 
 
 def readiness(_args) -> int:
+    from backend.lablens import mappings as lablens_mappings
+
     init_db()
     db = connect()
+    lablens_mappings.seed(db)
+    db.commit()
     result = safety.report(db)
     db.close()
     for check in result["checks"]:

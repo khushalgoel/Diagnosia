@@ -12,7 +12,12 @@ fetch('/api/me').then((response) => {
 
 async function submitAuth(form, url, body) {
     const error = form.querySelector('.form-error');
+    const submitBtn = form.querySelector('button[type="submit"]');
     error.hidden = true;
+    if (submitBtn) {
+        submitBtn.classList.add('is-loading');
+        submitBtn.disabled = true;
+    }
     try {
         const response = await fetch(url, {
             method: 'POST',
@@ -29,6 +34,10 @@ async function submitAuth(form, url, body) {
             : 'Please check your details. Passwords need at least 8 characters.';
     } catch (networkError) {
         error.textContent = "We couldn't reach the server. Please try again.";
+    }
+    if (submitBtn) {
+        submitBtn.classList.remove('is-loading');
+        submitBtn.disabled = false;
     }
     error.hidden = false;
 }

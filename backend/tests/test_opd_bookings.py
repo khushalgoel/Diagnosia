@@ -1,11 +1,12 @@
 """OPD bookings: slots, queue numbers, the department from the booking, and the demo SMS outbox (step 4)."""
+from datetime import date, timedelta
 from urllib.parse import parse_qs, urlparse
 
 import pytest
 
 from backend.db import connect
 
-TODAY = "2026-11-22"
+TODAY = date.today().isoformat()
 
 
 def switch(key="diagnofast.bookings", value=True):
@@ -43,7 +44,7 @@ def test_a_booking_gets_the_next_queue_number_for_that_doctor_that_day(doctor, b
     later = make_slot(doctor, starts="11:00", ends="12:00")
     numbers = [book(doctor, slot, name=f"Patient {index}").json()["queue_number"] for index, slot in enumerate([morning, later, morning])]
     assert numbers == [1, 2, 3]
-    tomorrow = make_slot(doctor, day="2026-11-23")
+    tomorrow = make_slot(doctor, day=(date.today() + timedelta(days=1)).isoformat())
     assert book(doctor, tomorrow).json()["queue_number"] == 1
 
 
@@ -96,8 +97,10 @@ def test_the_demo_outbox_message_is_neutral_and_sends_nothing(doctor, bookings_o
 
 
 def test_a_message_goes_the_evening_before_for_a_later_day(doctor, bookings_on):
-    booked = book(doctor, make_slot(doctor, day="2026-11-30")).json()
-    assert booked["message"]["send_at"] == "2026-11-29T18:00"
+    later = date.today() + timedelta(days=8)
+    evening_before = (later - timedelta(days=1)).isoformat()
+    booked = book(doctor, make_slot(doctor, day=later.isoformat())).json()
+    assert booked["message"]["send_at"] == f"{evening_before}T18:00"
 
 
 def test_the_link_can_be_sent_again_and_the_old_one_stops(doctor, client, bookings_on):

@@ -186,3 +186,13 @@ def test_strangers_cannot_open_a_discharge(person, active):
 
 def test_the_board_lists_only_my_patients(person, active):
     assert person("doctor").get(f"{BASE}/board").json() == []
+
+
+def test_discharge_tasks_normalize_naive_and_offset_due_at_to_utc(doctor, active):
+    _, _, episode = active
+    naive = task(doctor, episode["id"], title="Naive check", due_at="2026-06-01T10:00:00")
+    offset = task(doctor, episode["id"], title="Offset check", due_at="2026-06-01T15:30:00+05:30")
+    assert naive.status_code == 201
+    assert next(t for t in naive.json()["tasks"] if t["title"] == "Naive check")["due_at"] == "2026-06-01T10:00:00+00:00"
+    assert offset.status_code == 201
+    assert next(t for t in offset.json()["tasks"] if t["title"] == "Offset check")["due_at"] == "2026-06-01T10:00:00+00:00"

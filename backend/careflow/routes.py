@@ -116,16 +116,20 @@ def workflows(user=Depends(require_user), db: sqlite3.Connection = Depends(get_d
     }
 
 
+def _read_store(db: sqlite3.Connection, reader):
+    store, degraded = _store(db)
+    try:
+        return store, degraded, reader(store)
+    except Exception as error:
+        logger.warning("CareFlow store read failed: %s", type(error).__name__)
+        local = stores.LocalStore(db)
+        return local, True, reader(local)
+
+
 @router.get("/workflows/{workflow_ref}/timeline")
 def timeline(workflow_ref: str, user=Depends(require_user), db: sqlite3.Connection = Depends(get_db)) -> dict:
     workflow = _open_workflow(db, user, workflow_ref)
-    store, degraded = _store(db)
-    try:
-        found = store.timeline(workflow_ref)
-    except Exception as error:
-        logger.warning("Timeline read failed: %s", type(error).__name__)
-        store, degraded = stores.LocalStore(db), True
-        found = store.timeline(workflow_ref)
+    store, degraded, found = _read_store(db, lambda current: current.timeline(workflow_ref))
     return {
         **_envelope(store, degraded), "workflow_ref": workflow_ref, "label": _label(db, workflow), "events": _view(found),
         "activity": {"pending_review": stores.waiting_for_review(found), "modules": sorted({event["module"] for event in found})},
@@ -142,15 +146,15 @@ def recent_events(
     db: sqlite3.Connection = Depends(get_db),
 ) -> dict:
     references = [row["workflow_ref"] for row in _allowed(db, user)]
-    store, degraded = _store(db)
-    return {**_envelope(store, degraded), "events": _view(store.recent(references, module, status_filter, start, end))}
+    store, degraded, found = _read_store(db, lambda current: current.recent(references, module, status_filter, start, end))
+    return {**_envelope(store, degraded), "events": _view(found)}
 
 
 @router.get("/summary")
 def summary(user=Depends(require_user), db: sqlite3.Connection = Depends(get_db)) -> dict:
     references = [row["workflow_ref"] for row in _allowed(db, user)]
-    store, degraded = _store(db)
-    return {**_envelope(store, degraded), "counts": store.summary(references)}
+    store, degraded, counts = _read_store(db, lambda current: current.summary(references))
+    return {**_envelope(store, degraded), "counts": counts}
 
 
 @router.get("/stream")
@@ -227,7 +231,7 @@ def shared_context(
     """Approved workflow guidance from Meko. Supplemental, and clearly not a clinical record."""
     gate_staff(user)
     if module not in contract.MODULES:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Unknown module.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown module.")
     client = meko.client()
     if client is None:
         return {"available": False, "items": [], "reason": "Shared context isn't connected."}

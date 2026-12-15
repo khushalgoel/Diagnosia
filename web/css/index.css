@@ -1,8 +1,8 @@
-@import url('flow-button.css');
-@import url('navbar-premium.css');
-@import url('hero-gradient.css');
-@import url('catalogue-creative.css');
-@import url('infinite-spiral.css');
+@import url('flow-button.css?v=17');
+@import url('navbar-premium.css?v=17');
+@import url('hero-gradient.css?v=17');
+@import url('catalogue-creative.css?v=17');
+@import url('infinite-spiral.css?v=17');
 
 .w-layout-grid {
   display: -ms-grid;
@@ -479,7 +479,7 @@ p {
 }
 
 .section.grain {
-  background-image: url("https://assets.website-files.com/6063be93db8e103fd1540700/6063c58b244788626a5cddf0_Grain_Latest.png");
+  background-image: url("../images/6063c58b244788626a5cddf0_Grain_Latest.png");
   background-position: 0px 0px;
   background-size: 300px 300px;
 }
@@ -4760,13 +4760,17 @@ p {
   color: #161616 !important;
   position: relative !important;
   overflow: hidden !important;
-  padding-top: 110px !important;
-  padding-bottom: 120px !important;
+  padding-top: 56px !important;
+  padding-bottom: 112px !important;
 }
 
 #FAQ .container.centred {
   position: relative !important;
   z-index: 2 !important;
+}
+
+#FAQ .center-div.margin-xxl {
+  margin-bottom: 64px !important;
 }
 
 #FAQ .heading-2-small,
@@ -4777,12 +4781,12 @@ p {
   font-weight: 500 !important;
   letter-spacing: -1.92px !important;
   text-align: center !important;
-  margin-bottom: 40px !important;
+  margin-bottom: 0 !important;
 }
 
 #FAQ .faq-wrapper {
   max-width: 900px !important;
-  margin: 0 auto 50px auto !important;
+  margin: 0 auto 48px auto !important;
 }
 
 #FAQ .faq-block {
@@ -4792,6 +4796,11 @@ p {
   margin-bottom: -2px !important;
   padding: 24px 0 !important;
   background: transparent !important;
+}
+
+#FAQ .faq-block:first-child {
+  border-top: 0 !important;
+  padding-top: 22px !important;
 }
 
 #FAQ .faq-top {
@@ -4901,8 +4910,162 @@ p {
 /* Accessibility (audit plan WI-109) */
 .skip-link { position: absolute; left: 12px; top: -60px; z-index: 10000; padding: 10px 16px; background: #fff; color: #0a0a0a; border-radius: 8px; font-weight: 600; text-decoration: none; }
 .skip-link:focus { top: 12px; outline: 3px solid #eaa3cd; outline-offset: 2px; }
-.motion-toggle { position: absolute; right: 16px; bottom: 16px; z-index: 5; padding: 8px 14px; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 999px; background: rgba(10, 10, 10, 0.7); color: #fff; font-size: 13px; cursor: pointer; }
-.motion-toggle:focus-visible { outline: 3px solid #eaa3cd; outline-offset: 2px; }
+
+/* Bottom-left SCROLL indicator matching reference aesthetic */
+.hero-scroll-indicator {
+  position: absolute;
+  left: 5vw;
+  bottom: 25px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 4px 0;
+  text-decoration: none;
+  color: #161616;
+  opacity: 0.80;
+  transition: opacity 240ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-scroll-indicator:hover {
+  opacity: 1;
+  transform: translateY(2px);
+}
+.scroll-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 16px;
+}
+.scroll-bars span {
+  display: block;
+  width: 100%;
+  height: 1.5px;
+  border-radius: 2px;
+  background: #161616;
+  opacity: 0.28;
+  animation: scrollCascade 1.8s ease-in-out infinite;
+}
+.scroll-bars span:nth-child(2) { animation-delay: 0.18s; }
+.scroll-bars span:nth-child(3) { animation-delay: 0.36s; }
+.scroll-bars span:nth-child(4) { animation-delay: 0.54s; }
+.scroll-label {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  line-height: 1;
+  color: #161616;
+  text-transform: uppercase;
+}
+@media (min-width: 992px) {
+  h1.hero-heading {
+    font-size: 62px;
+    line-height: 70px;
+    letter-spacing: -2px;
+  }
+}
+@keyframes scrollCascade {
+  0%, 100% {
+    opacity: 0.26;
+    background: #161616;
+    transform: scaleX(0.92);
+  }
+  45% {
+    opacity: 1;
+    background: #e2365d;
+    transform: scaleX(1);
+  }
+}
+@media (max-width: 640px) {
+  .hero-scroll-indicator {
+    left: 16px;
+    bottom: 20px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .hero-live-orb, .flow-button *, .catalogue-card, .card-flip-inner { transition: none !important; animation: none !important; }
+  .hero-live-orb, .flow-button *, .catalogue-card, .card-flip-inner, .hero-scroll-indicator, .scroll-bars span { transition: none !important; animation: none !important; }
+  .scroll-bars span { opacity: 0.72; }
+}
+
+/* Balanced spacing for About Us and compact Footer */
+#Get-Started.section.black {
+  padding-top: 84px !important;
+  padding-bottom: 96px !important;
+}
+#Get-Started .wrapper.flex-vertical.margin-l {
+  margin-bottom: 0 !important;
+}
+#Get-Started h2.margin-m {
+  font-size: 48px !important;
+  line-height: 54px !important;
+  letter-spacing: -0.025em !important;
+  margin-top: 0 !important;
+  margin-bottom: 38px !important;
+}
+#Get-Started .container-about {
+  padding: 1.5rem 2rem !important;
+  gap: 36px;
+}
+.section.footer {
+  padding-top: 22px !important;
+  padding-bottom: 22px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.footer-wrapper.margin-xl {
+  margin-bottom: 14px !important;
+}
+.section.footer .footer-logo img {
+  height: 26px !important;
+  width: auto !important;
+}
+.section.footer .contact-button-footer,
+.section.footer .footer-credits,
+.section.footer .footer-credits p {
+  font-size: 13.5px !important;
+  margin-bottom: 0 !important;
+}
+.footer-principles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px;
+  margin-top: 88px;
+}
+.footer-principle-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.footer-principle-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  filter: invert(1);
+  opacity: 0.92;
+}
+.footer-principle h4 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 20px !important;
+  line-height: 1.25 !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.02em;
+}
+.footer-principle p {
+  margin: 0;
+  color: #a1a1aa;
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+}
+@media (max-width: 900px) {
+  .footer-principles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+  }
+}
+@media (max-width: 520px) {
+  .footer-principles {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
 }

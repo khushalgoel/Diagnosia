@@ -1,5 +1,5 @@
 // ReferralLoop: send a referral and follow it until the outcome is reviewed.
-import { act, api, ask, badge, emptyState, form, h, listRow, loadingRows, plural, rowList, table, tabs, toast, when, show } from './ui.js';
+import { act, api, ask, badge, emptyState, form, h, listRow, loadingRows, localToday, plural, rowList, table, tabs, toast, when, show } from './ui.js';
 import { icon, initials } from './icons.js';
 import { packPanel } from './pack.js';
 import { networkPanel } from './referral_network.js';
@@ -214,7 +214,7 @@ function statusKind(referral) {
     if (['closed', 'attended', 'outcome_returned'].includes(referral.status)) return 'good';
     return '';
 }
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday();
 const isOverdue = (row) => !['closed', 'cancelled'].includes(row.status) && Boolean(row.exceptions?.length) && row.respond_by < today();
 
 function referralRow(row, open) {

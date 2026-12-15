@@ -82,7 +82,7 @@ def _parse(value: str) -> datetime:
     try:
         return datetime.strptime(value, LOCAL_TIME)
     except ValueError:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Times look like 2026-11-22T09:30.") from None
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Times look like 2026-11-22T09:30.") from None
 
 
 def manages(db: sqlite3.Connection, user: sqlite3.Row, doctor_id: int) -> bool:
@@ -169,6 +169,7 @@ class NewWalkIn(BaseModel):
     patient_sex: Optional[Literal["female", "male", "other"]] = None
     phone: str = Field(max_length=20)
     form_id: Optional[str] = Field(default=None, max_length=64)  # empty: "not sure", staff confirm later
+    patient_id: Optional[str] = Field(default=None, max_length=64)
     channel: Literal["sms", "whatsapp"] = "sms"
 
     @field_validator("phone")
@@ -227,10 +228,10 @@ def create_slot(request: NewSlot, doctor: sqlite3.Row = Depends(require_doctor),
     if doctor["id"] not in _managed_doctors(db, doctor):  # a doctor's slots are their own
         raise HTTPException(status.HTTP_403_FORBIDDEN, "You can only add your own slots.")
     if agent.load_form(request.form_id) is None:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Unknown department.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown department.")
     starts, ends = _parse(request.starts_at), _parse(request.ends_at)
     if ends <= starts or starts.date() != ends.date():
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "A slot ends after it starts, on the same day.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "A slot ends after it starts, on the same day.")
     slot_id = insert(
         db, "opd_slots", doctor_id=doctor["id"], form_id=request.form_id, starts_at=request.starts_at, ends_at=request.ends_at,
         slot_code=secrets.token_urlsafe(9), created_by=doctor["id"], created_at=now_iso(),
@@ -358,18 +359,21 @@ def create_walk_in(
     if doctor["id"] not in _managed_doctors(db, doctor):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "You can only add walk-ins to your own queue.")
     if request.form_id is not None and agent.load_form(request.form_id) is None:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Unknown department.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown department.")
+    if request.patient_id:
+        open_patient(db, doctor, request.patient_id, "opd.walk_in.created", WRITE)
     visit_date = date.today().isoformat()
     booking_id = insert(
         db, "opd_bookings", slot_id=None, doctor_id=doctor["id"], visit_date=visit_date,
         queue_number=next_queue_number(db, doctor["id"], visit_date), form_id=request.form_id,
         department_confirmed_by=doctor["id"] if request.form_id else None, walk_in=1,
-        patient_name=request.patient_name.strip(), patient_age=request.patient_age, patient_sex=request.patient_sex,
+        patient_id=request.patient_id, patient_name=request.patient_name.strip(), patient_age=request.patient_age, patient_sex=request.patient_sex,
         phone=request.phone, created_by=doctor["id"], created_at=now_iso(),
     )
     booking = db.execute("SELECT * FROM opd_bookings WHERE id = ?", (booking_id,)).fetchone()
     message = issue_link(db, booking, str(http.base_url), request.channel)
-    audit.record(db, doctor, "opd.walk_in.created", resource_type="opd_booking", resource_id=booking_id)
+    if not request.patient_id:
+        audit.record(db, doctor, "opd.walk_in.created", resource_type="opd_booking", resource_id=booking_id)
     return {
         "id": booking_id, "queue_number": booking["queue_number"], "visit_date": visit_date,
         "form_id": request.form_id, "department": department(request.form_id), "message": message,
@@ -416,12 +420,18 @@ def confirm_department(
     """A person confirms the department. Only then does the patient's status page show one."""
     booking = _managed_booking(db, doctor, booking_id)
     if agent.load_form(request.form_id) is None:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Unknown department.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown department.")
     if not booking["walk_in"]:
         raise HTTPException(status.HTTP_409_CONFLICT, "A booked patient's department comes from their slot.")
     db.execute(
         "UPDATE opd_bookings SET form_id = ?, department_confirmed_by = ? WHERE id = ?",
         (request.form_id, doctor["id"], booking_id),
     )
+    if booking["intake_id"]:
+        # If the patient hasn't started the interview yet, update the intake's specialty form too.
+        db.execute(
+            "UPDATE intakes SET form_id = ? WHERE id = ? AND status = 'waiting'",
+            (request.form_id, booking["intake_id"]),
+        )
     audit.record(db, doctor, "opd.department.confirmed", resource_type="opd_booking", resource_id=booking_id)
     return {"form_id": request.form_id, "department": department(request.form_id)}

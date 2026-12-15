@@ -104,9 +104,9 @@ def _confirmed(db: sqlite3.Connection, user, reading_id: str, ticked: List[int])
         raise HTTPException(status.HTTP_409_CONFLICT, "This reading is too old. Please read your prescription again.")
     medicines = json.loads(row["medicines"])
     if len(set(ticked)) != len(ticked) or any(index < 0 or index >= len(medicines) for index in ticked):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Please tick medicines from the list we read.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please tick medicines from the list we read.")
     if any(not medicines[index].get("confirmable") for index in ticked):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Only medicines we could read can be confirmed.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Only medicines we could read can be confirmed.")
     return row, medicines
 
 
@@ -140,7 +140,7 @@ def read(
 ) -> dict:
     if not consent:
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
             "Please agree to sending your photo to our AI services first.",
         )
     if consent_version != consent_words.VERSION:
@@ -154,7 +154,7 @@ def read(
         db.close()
     if len(images) > MAX_PHOTOS:
         raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY, f"Please upload at most {MAX_PHOTOS} photos."
+            status.HTTP_422_UNPROCESSABLE_CONTENT, f"Please upload at most {MAX_PHOTOS} photos."
         )
     photos = [read_image(image.file.read(MAX_IMAGE_BYTES + 1)) for image in images]
     locate = _workflow(user)

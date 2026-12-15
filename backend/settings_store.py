@@ -126,7 +126,7 @@ def validate(key: str, value: Any) -> Any:
     if spec is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "There's no such setting.")
     kind = spec["type"]
-    problem = HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"That isn't a valid value for {spec['label']}.")
+    problem = HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"That isn't a valid value for {spec['label']}.")
     if kind == "bool":
         if not isinstance(value, bool):
             raise problem

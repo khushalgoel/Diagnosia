@@ -14,6 +14,7 @@ import { renderGovernance } from './governance.js';
 import { renderReminders } from './reminders.js';
 import { renderSettings } from './settings.js';
 import { icon, initials } from './icons.js';
+import { initWorkspaceAura } from './aura.js';
 
 const RENDERERS = {
     home: renderHome,
@@ -267,11 +268,11 @@ document.addEventListener('keydown', (event) => {
     }
 });
 
-// Light by default; staff can choose dark or follow the device. theme.js applied it before paint.
-const THEMES = [['light', 'sun', 'Light'], ['dark', 'moon', 'Dark'], ['system', 'system', 'Same as device']];
+// Dark obsidian contrast by default; staff can switch to Hero Light or follow the device.
+const THEMES = [['dark', 'moon', 'Dark'], ['light', 'sun', 'Light'], ['system', 'system', 'Same as device']];
 const themeButton = document.getElementById('theme-toggle');
 function drawThemeButton() {
-    const choice = window.diagnosiaTheme?.get() || 'light';
+    const choice = window.diagnosiaTheme?.get() || 'dark';
     const [, iconName, label] = THEMES.find(([value]) => value === choice) || THEMES[0];
     const next = THEMES[(THEMES.findIndex(([value]) => value === choice) + 1) % THEMES.length];
     show(themeButton, icon(iconName, 'nav-icon'));
@@ -279,12 +280,13 @@ function drawThemeButton() {
     themeButton.title = `Theme: ${label}`;
 }
 themeButton.addEventListener('click', () => {
-    const choice = window.diagnosiaTheme?.get() || 'light';
+    const choice = window.diagnosiaTheme?.get() || 'dark';
     const next = THEMES[(THEMES.findIndex(([value]) => value === choice) + 1) % THEMES.length][0];
     window.diagnosiaTheme?.set(next);
     drawThemeButton();
 });
 drawThemeButton();
+initWorkspaceAura();
 
 window.addEventListener('hashchange', async () => {
     setNav(false);

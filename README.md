@@ -539,7 +539,7 @@ These controls reduce risk but do not establish regulatory compliance or product
 
 ## Current readiness and known limitations
 
-**Latest reported assessment: NO-GO for real patients.** All 10 required human sign-offs are outstanding, and the readiness checks fail until they are recorded. Run `python -m backend.operator_cli readiness` for the current count; that command is the source of truth.
+**Latest reported assessment: NO-GO for real patients.** All 12 required human sign-offs are outstanding, and the readiness checks fail until they are recorded. Run `python -m backend.operator_cli readiness` for the current count; that command is the source of truth.
 
 | Area | Current known state |
 |---|---|

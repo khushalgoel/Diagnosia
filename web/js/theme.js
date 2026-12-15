@@ -1,6 +1,6 @@
 // Sets the colour theme before the page paints, so there is no flash. A plain script (not a module)
 // loaded in <head>: the content-security-policy allows no inline script.
-// The choice is "light" (the default), "dark", or "system" (follow the device).
+// The choice is "dark" (obsidian contrast default), "light" (warm hero stone), or "system".
 (function applyTheme() {
     var KEY = 'diagnosia-theme';
     var root = document.documentElement;
@@ -9,9 +9,9 @@
     function stored() {
         try {
             var value = window.localStorage.getItem(KEY);
-            return value === 'dark' || value === 'system' ? value : 'light';
+            return value === 'light' || value === 'dark' || value === 'system' ? value : 'dark';
         } catch (blocked) {
-            return 'light';
+            return 'dark';
         }
     }
 

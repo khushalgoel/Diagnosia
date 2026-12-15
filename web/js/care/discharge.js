@@ -1,5 +1,5 @@
 // DischargeCare: the ward's plan, and the checklist the patient takes home.
-import { act, api, ask, badge, emptyState, form, h, listRow, plural, rowList, section, show, tabs, when } from './ui.js';
+import { act, api, ask, badge, emptyState, form, h, listRow, localToday, plural, rowList, section, show, tabs, when } from './ui.js';
 import { icon, initials } from './icons.js';
 import { taskList } from './overview.js';
 
@@ -142,7 +142,7 @@ function episodeEditor(area, episode, context, open) {
         readiness,
         ...section('Barriers', openBarriers.length || episode.barriers.length ? rowList(episode.barriers.map((row) => listRow({
             leadIcon: row.status === 'open' ? 'alert' : 'check',
-            tone: row.status === 'open' ? (row.target_date && row.target_date < new Date().toISOString().slice(0, 10) ? 'urgent' : 'warn') : 'good',
+            tone: row.status === 'open' ? (row.target_date && row.target_date < localToday() ? 'urgent' : 'warn') : 'good',
             title: row.description,
             meta: [row.owner ? `With ${row.owner}` : 'Nobody named', row.target_date ? `Sorted by ${when(row.target_date)}` : 'No date'].join(' · '),
             tags: [row.status === 'open' ? h('button', {

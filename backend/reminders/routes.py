@@ -1,6 +1,6 @@
 """The API for reminders, including the clinic's follow-up list."""
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -122,7 +122,7 @@ def schedule_reminder(
         title=request.title,
         module=request.module,
         priority=request.priority,
-        scheduled_for=request.scheduled_for.isoformat(timespec="seconds"),
+        scheduled_for=(request.scheduled_for if request.scheduled_for.tzinfo is not None else request.scheduled_for.replace(tzinfo=timezone.utc)).astimezone(timezone.utc).isoformat(timespec="seconds"),
         respond_within_hours=request.respond_within_hours or settings_store.get("reminders.respond_within_hours", db),
         created_by=user["id"],
         created_at=timestamp,

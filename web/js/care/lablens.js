@@ -42,9 +42,9 @@ function reviewRow(result, report, context, reload) {
         if (saved) reload();
     };
     const correct = async () => {
-        const value = await ask(`Correct value for ${result.original_name}`, result.value_text);
+        const value = await ask(`Correct value for ${result.original_name}`, { value: result.value_text });
         if (value === null) return;
-        const unit = await ask('Unit', result.unit);
+        const unit = await ask('Unit', { value: result.unit, required: false });
         if (unit === null) return;
         set({ action: 'correct', value_text: value, unit })();
     };

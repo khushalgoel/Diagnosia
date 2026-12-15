@@ -186,6 +186,6 @@ def test_the_public_page_is_navigable():
     assert html.count('role="tab"') == html.count('class="filter-tab-btn')
 
 
-def test_motion_can_be_paused_and_respects_the_system_setting():
+def test_motion_respects_the_system_setting():
     script = (WEB_DIR / "js" / "hero-gradient.js").read_text(encoding="utf-8")
-    assert "prefers-reduced-motion" in script and "Pause background motion" in script
+    assert "prefers-reduced-motion" in script and "Pause background motion" not in script

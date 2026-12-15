@@ -25,7 +25,7 @@ def sniff(data: bytes) -> tuple:
     for signature, details in SIGNATURES.items():
         if data.startswith(signature):
             return details
-    raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Please upload a PDF, JPG or PNG file.")
+    raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please upload a PDF, JPG or PNG file.")
 
 
 def path_for(document: dict) -> Path:
@@ -65,7 +65,7 @@ def store(
 ) -> tuple:
     """Returns the document and whether it was new. The same file twice is one document."""
     if len(data) > MAX_DOCUMENT_BYTES:
-        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "Files must be under 20 MB.")
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "Files must be under 20 MB.")
     content_type, _ = sniff(data)
     digest = hashlib.sha256(data).hexdigest()
     existing = db.execute(

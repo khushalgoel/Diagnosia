@@ -275,7 +275,7 @@ def kiosk_consent_audio(request: KioskConsentAudio, db: sqlite3.Connection = Dep
 def kiosk_intake(details: KioskIntake, db: sqlite3.Connection = Depends(get_db)) -> dict:
     doctor = _kiosk_doctor(db)
     if not details.consent:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Consent is needed to continue.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Consent is needed to continue.")
     return create_intake(NewIntake(**details.model_dump(exclude={"consent"})), doctor, db)
 
 
@@ -286,9 +286,9 @@ def create_intake(
     db: sqlite3.Connection = Depends(get_db),
 ) -> dict:
     if not details.patient_name.strip():
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Please enter a patient name.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please enter a patient name.")
     if agent.load_form(details.form_id) is None:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Unknown form.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown form.")
     if details.patient_id:
         open_patient(db, doctor, details.patient_id, "diagnofast.link.created", WRITE)
     token = secrets.token_urlsafe(24)
@@ -475,7 +475,7 @@ def review_feedback(
         raise HTTPException(status.HTTP_409_CONFLICT, "Feedback comes after the interview is finished.")
     wished = request.wished_asked.strip()
     if not wished:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Please write what you wish had been asked.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please write what you wish had been asked.")
     good = (request.good_question or "").strip() or None
     db.execute(
         "INSERT INTO diagnofast_feedback (intake_id, doctor_id, wished_asked, good_question, created_at) VALUES (?, ?, ?, ?, datetime('now'))",
@@ -677,7 +677,7 @@ def start_interview(
 ) -> dict:
     row = _open_intake(token, db)
     if not request.consent:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Consent is needed to continue.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Consent is needed to continue.")
     if request.consent_version != consent.VERSION:
         # The words changed since the page loaded, so the patient hasn't agreed to these ones.
         raise HTTPException(status.HTTP_409_CONFLICT, "Please reload the page and read the consent again.")
@@ -708,18 +708,19 @@ def start_interview(
     if row["abha_id"]:  # a no is kept too, so the doctor can see why no records came
         consent.record(db, consent.ABHA, request.language, request.abha_consent, intake_id=row["id"])
     events.emit(db, MODULE, "intake.started", _workflow(db, row), "started", actor="patient", key=str(row["id"]), metadata={"language": request.language})
+    release(db)  # commit writes before generating TTS audio over the network
     return {"question": question, "suggested_chips": [chip.model_dump() for chip in agent.field_chips(form["fields"][0], request.language)], "audio": _spoken(question, request.language)}
 
 
 def _read_audio(audio: UploadFile) -> tuple:
     content_type = (audio.content_type or "").split(";")[0].strip()
     if content_type not in recordings.EXTENSIONS:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "This audio format isn't supported.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "This audio format isn't supported.")
     data = audio.file.read(MAX_AUDIO_BYTES + 1)
     if len(data) > MAX_AUDIO_BYTES:
-        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "This recording is too long.")
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "This recording is too long.")
     if not data:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "This recording is empty.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "This recording is empty.")
     return data, content_type
 
 
@@ -733,9 +734,9 @@ def preview_transcript(token: str, audio: UploadFile = File(...), db: sqlite3.Co
     release(db)  # no lock held while the speech service listens
     said = speech.transcribe(data, content_type, language).strip()
     if not said:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "We couldn't hear that. Please try again, or type your answer.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "We couldn't hear that. Please try again, or type your answer.")
     if len(said) > MAX_TYPED_ANSWER:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Please give a shorter answer.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please give a shorter answer.")
     # Preview only: no answer or recording is stored before the patient confirms.
     return {"text": said}
 
@@ -829,19 +830,20 @@ def answer(
             release(db)  # no lock held while the speech service listens
         said = text.strip() if text is not None else speech.transcribe(data, content_type, language).strip()
         if not said:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "We couldn't hear that. Please try again, or type your answer.")
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "We couldn't hear that. Please try again, or type your answer.")
     elif text and text.strip():
         said = text.strip()
     else:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Please answer the question.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please answer the question.")
     if len(said) > MAX_TYPED_ANSWER:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Please give a shorter answer.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please give a shorter answer.")
 
     transcript.append({"question": row["current_question"], "answer": said, "audio": audio_name})
     form = agent.load_form(row["form_id"])
     answers = json.loads(row["answers"])
     conversation = [{"question": turn["question"], "answer": turn["answer"]} for turn in transcript]
     graph_state = json.loads(row["graph_state"] or "{}")
+    release(db)  # ensure no transaction/lock is held across the AI call
     try:
         step = agent.advance(
             form, answers, conversation, row["questions_asked"], language,
@@ -897,4 +899,5 @@ def answer(
         db.commit()
         background.add_task(_build_report, row["id"])
         return {**reply, "audio": _spoken(reply["message"], language)}
+    release(db)  # commit turn writes before generating TTS audio over the network
     return {**reply, "audio": _spoken(step.question, language)}

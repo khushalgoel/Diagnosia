@@ -8,6 +8,7 @@ html {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
+  width: fit-content !important;
   gap: 4px !important;
   padding: 4px 6px !important;
   background: rgba(255, 255, 255, 0.58) !important;
@@ -47,7 +48,7 @@ html {
   font-weight: 600 !important;
   letter-spacing: 0.06em !important;
   text-transform: uppercase !important;
-  color: #4b5563 !important;
+  color: #0d0d12 !important;
   cursor: pointer !important;
   overflow: hidden !important;
   background: transparent !important;
@@ -109,7 +110,7 @@ html {
 }
 
 .nav-item-premium:hover {
-  color: #111827 !important;
+  color: #000000 !important;
   background: rgba(255, 255, 255, 0.9) !important;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06),
               inset 0 1px 0 rgba(255, 255, 255, 1) !important;

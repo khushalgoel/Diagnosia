@@ -1099,3 +1099,12 @@ def test_the_page_is_told_whether_live_updates_exist(client, doctor, monkeypatch
 def test_the_page_opens_the_stream_only_when_told_it_exists(client):
     source = client.get("/js/care/careflow.js").text
     assert "config?.careflow_stream" in source
+
+
+def test_recent_events_and_summary_fall_back_on_atlas_outage(journey, client, mongo):
+    client.post("/api/auth/login", json={"email": careflow_demo.DOCTOR, "password": careflow_demo.PASSWORD})
+    mongo.database.down = True
+    events_body = client.get("/api/careflow/events").json()
+    summary_body = client.get("/api/careflow/summary").json()
+    assert events_body["source"] == "local_outbox" and events_body["degraded"] is True and events_body["events"]
+    assert summary_body["source"] == "local_outbox" and summary_body["degraded"] is True and summary_body["counts"]
