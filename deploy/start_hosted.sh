@@ -25,9 +25,15 @@ if [ ! -f "$DIAGNOSIA_DOCUMENT_KEY_FILE" ]; then
 fi
 chmod 600 "$DIAGNOSIA_DOCUMENT_KEY_FILE"
 
-if [ ! -f "$DIAGNOSIA_DB" ]; then
+SEED_MARKER="${DIAGNOSIA_DB}.seeded"
+if [ ! -f "$SEED_MARKER" ]; then
   echo "Seeding synthetic hospital accounts into $DIAGNOSIA_DB..."
-  DIAGNOSIA_ENV=development "$PY" -m backend.synthetic.seed_accounts --patients 24 --with-login 10
+  if DIAGNOSIA_ENV=development DIAGNOSIA_HTTPS=0 "$PY" -m backend.synthetic.seed_accounts --patients 24 --with-login 10; then
+    touch "$SEED_MARKER"
+  else
+    rm -f "$DIAGNOSIA_DB"
+    exit 1
+  fi
 fi
 
 export DIAGNOSIA_ENV="${DIAGNOSIA_ENV:-staging}"
